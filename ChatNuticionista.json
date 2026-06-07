@@ -1,0 +1,231 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Programa de Bem-Estar e Nutrição",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Seu Nome completo"
+            },
+            {
+              "fieldLabel": "Seu Melhor E-mail",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Qual seu principal objetivo de saúde? (Ex: emagrecer, ter mais energia)"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -80,
+        -112
+      ],
+      "id": "43e85c49-a760-4d26-bf10-af2af2a93dbf",
+      "name": "On form submission",
+      "webhookId": "00bc4ea1-8501-4599-be14-32bbc6682d02"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1ZCanHhf3XT3j6DMYinlLCXiDV4NbodRn7uaiLWglh6A",
+          "mode": "list",
+          "cachedResultName": "Programa_Bem_Estar_Nutricao",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZCanHhf3XT3j6DMYinlLCXiDV4NbodRn7uaiLWglh6A/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Página1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ZCanHhf3XT3j6DMYinlLCXiDV4NbodRn7uaiLWglh6A/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Nome": "={{ $('On form submission').item.json['Seu Nome completo'] }}",
+            "Email": "={{ $('On form submission').item.json['Seu Melhor E-mail'] }}",
+            "Objetivo": "={{ $('On form submission').item.json['Qual seu principal objetivo de saúde? (Ex: emagrecer, ter mais energia)'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Nome",
+              "displayName": "Nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Objetivo",
+              "displayName": "Objetivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Restricao",
+              "displayName": "Restricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Dica_da_IA",
+              "displayName": "Dica_da_IA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        -112
+      ],
+      "id": "aa6f3d4d-959f-4790-9b5d-f0209346a53c",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "QVMh8XUGTxXvlgE1",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json['Seu Melhor E-mail'] }}",
+        "subject": "=🌱 Seu Guia Personalizado de Saúde e Nutrição! | Programa Tecsa Bem-Estar",
+        "message": "={{ $('Message a model').item.json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        608,
+        -112
+      ],
+      "id": "67043305-4b4a-40e5-b96e-1dcaefbde9a5",
+      "name": "Send a message",
+      "webhookId": "eeef578f-1fab-49ba-9a56-d73e13c2a986",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "D8oo0jXu1X8lFAyZ",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Você é um nutricionista focado em saúde corporativa. Com base nos dados do colaborador abaixo, crie 3 dicas práticas de micro-hábitos e sugira 2 lanches saudáveis para a rotina de trabalho dele.\n\nNome: {{ $json.body[\"Seu Nome completo\"] }}\nObjetivo: {{ $json.body[\"Qual seu principal objetivo de saúde? (Ex: emagrecer, ter mais energia)\"] }}\nRestrições: {{ $json.body[\"Possui alguma restrição alimentar ou alergia?\"] }}\n\nEscreva uma resposta bonita, amigável e profissional, tratando o colaborador pelo nome."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        128,
+        -112
+      ],
+      "id": "6679745e-f6ba-41f3-a431-d6ecf62e6bd0",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YXRGNuwKq7TU0djH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ccfe80db-6ced-4281-bb6e-627710942819",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4796b9bad997efffcac61085dbd01be6669f4500b41db5e097b9f122492b2418"
+  },
+  "nodeGroups": [],
+  "id": "iTBu04TOp6Sc0Z0P",
+  "tags": []
+}
